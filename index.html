@@ -702,6 +702,31 @@
             padding-right: 12px;
         }
 
+        .tree-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-left: 3px solid var(--gold);
+            border-top: 2px solid var(--accent);
+            background: rgba(0, 194, 224, 0.12);
+            font-weight: 800;
+            font-size: 14px;
+            color: #ffffff;
+            letter-spacing: .5px;
+        }
+
+        .tree-total-row .tree-label {
+            flex: 1;
+            text-align: left;
+            padding-left: 28px;
+            color: var(--accent);
+        }
+
+        .tree-total-row .tree-values span {
+            font-weight: 800;
+        }
+
         .tree-values {
             display: flex;
             gap: 0;
@@ -877,7 +902,7 @@
                  ============================================================ -->
             <!-- <button class="tab" data-tab="detalhamento">📋 Plano Anual — Detalhamento</button> -->
             <button class="tab" data-tab="aporte">🔬 Aporte Indireto à Pesquisa</button>
-            <button class="tab" data-tab="orcamento-aprovado">💰 Orçamento Aprovado</button>
+            <button class="tab" data-tab="orcamento-aprovado">💰 Orçamentos - 2027</button>
         </div>
 
         <div id="visao" class="panel active">
@@ -1442,6 +1467,20 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
         setorDetails.appendChild(despesasWrap);
         wrap.appendChild(setorDetails);
     });
+
+    // ===== LINHA DE TOTAL GERAL =====
+    const tot = Object.values(setores).reduce((a, g) => {
+        a.p += g.totPrev; a.ap += g.totAprov; a.aj += g.totAjust;
+        a.e += g.totEmp; a.l += g.totLiq; a.pg += g.totPag;
+        return a;
+    }, { p: 0, ap: 0, aj: 0, e: 0, l: 0, pg: 0 });
+
+    const totalRow = document.createElement('div');
+    totalRow.className = 'tree-total-row';
+    totalRow.innerHTML = `
+    <span class="tree-label">TOTAL</span>
+` + valoresOrcamentoHTML(tot.p, tot.ap, tot.aj, tot.e, tot.l, tot.pg);
+    wrap.appendChild(totalRow);
 
     // ===== GRÁFICO 1: ED (Efeito visual mantido) =====
     const sortedED = Object.entries(dadosED).sort((a, b) => b[1] - a[1]);
