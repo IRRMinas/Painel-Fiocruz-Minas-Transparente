@@ -11,6 +11,9 @@
     <link rel="shortcut icon" type="image/png" href="imagem/logoFiocruz.png">
     
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        (function () { try { var t = localStorage.getItem('painel-tema'); if (t === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {} })();
+    </script>
     <style>
         /* ===== TOKENS ===== */
         :root {
@@ -26,7 +29,71 @@
             --green: #22c55e;
             --radius: 8px;
             --shadow: 0 4px 24px rgba(0, 0, 0, .5);
+            /* tokens extras (permitem o tema claro) */
+            --text-strong: #ffffff;
+            --accent-rgb: 0, 194, 224;
+            --gold-rgb: 240, 165, 0;
+            --green-rgb: 34, 197, 94;
+            --bg-rgb: 5, 14, 29;
+            --surface-rgb: 11, 28, 53;
+            --grid-line: rgba(255, 255, 255, .06);
+            --card-grad: linear-gradient(135deg, #0f2444, #162e52);
+            --scroll-track: rgba(255, 255, 255, .04);
+            --danger: #f87171;
+            --purple: #a78bfa;
         }
+
+        /* ===== TEMA CLARO (modo projetor): fundo branco, texto escuro, alto contraste ===== */
+        :root[data-theme="light"] {
+            --bg: #ffffff;
+            --surface: #f1f5f9;
+            --card: #ffffff;
+            --border: #b6c4d6;
+            --accent: #005a8c;
+            --accent2: #0077b6;
+            --gold: #9a5b00;
+            --text: #0b1b30;
+            --muted: #35506f;
+            --green: #137a3a;
+            --shadow: 0 2px 10px rgba(11, 27, 48, .12);
+            --text-strong: #000000;
+            --accent-rgb: 0, 90, 140;
+            --gold-rgb: 154, 91, 0;
+            --green-rgb: 19, 122, 58;
+            --bg-rgb: 255, 255, 255;
+            --surface-rgb: 241, 245, 249;
+            --grid-line: rgba(11, 27, 48, .14);
+            --card-grad: linear-gradient(135deg, #ffffff, #eef3f9);
+            --scroll-track: rgba(11, 27, 48, .08);
+            --danger: #b91c1c;
+            --purple: #6d28d9;
+        }
+
+        /* botão do tema */
+        #theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            color: var(--accent);
+            background: rgba(var(--accent-rgb), .08);
+            border: 1px solid rgba(var(--accent-rgb), .35);
+            padding: 5px 14px;
+            border-radius: 20px;
+            transition: all .2s;
+        }
+        #theme-toggle:hover { background: rgba(var(--accent-rgb), .18); }
+        .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        :root[data-theme="light"] .banner::after { background: linear-gradient(to bottom, transparent 70%, rgba(255,255,255,.9) 100%); }
+        :root[data-theme="light"] .tree-leaf,
+        :root[data-theme="light"] .tree-subgrupo-summary { color: var(--text); }
+        :root[data-theme="light"] .tree-leaf { border-top-color: var(--border); }
+        :root[data-theme="light"] .tree-leaf::before { color: var(--muted); }
+        :root[data-theme="light"] .tab { opacity: .75; }
+        :root[data-theme="light"] .tab.active { background: var(--accent); color: #fff; box-shadow: none; }
 
         /* ===== RESET ===== */
         *,
@@ -82,7 +149,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 10px 5%;
-            background: rgba(5, 14, 29, .92);
+            background: rgba(var(--bg-rgb), .92);
             border-bottom: 1px solid var(--border);
             backdrop-filter: blur(6px);
         }
@@ -101,8 +168,8 @@
             gap: 7px;
             font-size: 12px;
             color: var(--accent);
-            background: rgba(0, 194, 224, .08);
-            border: 1px solid rgba(0, 194, 224, .25);
+            background: rgba(var(--accent-rgb), .08);
+            border: 1px solid rgba(var(--accent-rgb), .25);
             padding: 5px 14px;
             border-radius: 20px;
         }
@@ -133,7 +200,7 @@
             justify-content: center;
             gap: 8px;
             padding: 12px 5%;
-            background: rgba(11, 28, 53, .6);
+            background: rgba(var(--surface-rgb), .6);
             border-bottom: 1px solid var(--border);
             overflow-x: auto;
         }
@@ -160,11 +227,11 @@
         }
 
         .tab.active {
-            color: #ffffff;
+            color: var(--text-strong);
             background: var(--card);
             border-color: var(--accent);
             opacity: 1;
-            box-shadow: 0 0 0 1px rgba(0, 194, 224, .3), 0 4px 16px rgba(0, 194, 224, .28);
+            box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .3), 0 4px 16px rgba(var(--accent-rgb), .28);
             transform: translateY(-1px);
         }
 
@@ -258,7 +325,7 @@
         }
 
         .kpi-card.pago::before {
-            background: #a78bfa;
+            background: var(--purple);
         }
 
         /* Grade da Visão Geral com 4 colunas de valores (Liberado, Empenhado, Liquidado, Despesas pagas) */
@@ -267,7 +334,7 @@
         }
 
         .kpi-card.total-row {
-            background: linear-gradient(135deg, #0f2444, #162e52);
+            background: var(--card-grad);
             border-color: var(--accent);
             color: var(--accent);
             font-size: 16px;
@@ -400,7 +467,7 @@
         thead th {
             position: sticky;
             top: 0;
-            background: rgba(5, 14, 29, .95);
+            background: rgba(var(--bg-rgb), .95);
             color: var(--accent);
             font-size: 11px;
             font-weight: 700;
@@ -415,7 +482,7 @@
         }
 
         thead th:hover {
-            color: #fff;
+            color: var(--text-strong);
         }
 
         thead th .sort-icon {
@@ -435,7 +502,7 @@
         }
 
         tbody tr:hover {
-            background: rgba(0, 194, 224, .04);
+            background: rgba(var(--accent-rgb), .04);
         }
 
         tbody tr:last-child td {
@@ -443,12 +510,12 @@
         }
 
         /* texto legível em todas as tabelas (Aporte Indireto estava com texto escuro) */
-        table, tbody td, tfoot td { color: #ffffff; }
+        table, tbody td, tfoot td { color: var(--text-strong); }
         tfoot td { padding: 9px 14px; border-top: 2px solid var(--border); }
         .table-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-        .table-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,.04); }
+        .table-scroll::-webkit-scrollbar-track { background: var(--scroll-track); }
         .table-scroll::-webkit-scrollbar-thumb { background: var(--accent2, #0077b6); border-radius: 4px; }
-        .table-scroll { scrollbar-color: #0077b6 rgba(255,255,255,.04); }
+        .table-scroll { scrollbar-color: #0077b6 var(--scroll-track); }
 
         .num-cell {
             text-align: right;
@@ -461,7 +528,7 @@
             border-radius: 4px;
             font-size: 11px;
             font-weight: 600;
-            background: rgba(0, 194, 224, .12);
+            background: rgba(var(--accent-rgb), .12);
             color: var(--accent);
         }
 
@@ -494,7 +561,7 @@
         .error-msg {
             text-align: center;
             padding: 40px;
-            color: #f87171;
+            color: var(--danger);
             font-size: 14px;
         }
 
@@ -537,7 +604,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 11px 16px;
-            background: rgba(5, 14, 29, .95);
+            background: rgba(var(--bg-rgb), .95);
             border-bottom: 2px solid var(--border);
             font-size: 11px;
             font-weight: 700;
@@ -602,7 +669,7 @@
 
         /* NÍVEL 1 — ÁREA (ciano) */
         .tree-area-summary {
-            background: rgba(0, 194, 224, .10);
+            background: rgba(var(--accent-rgb), .10);
             border-left-color: var(--accent);
             font-weight: 700;
             font-size: 14px;
@@ -610,35 +677,35 @@
         }
 
         .tree-area-summary:hover {
-            background: rgba(0, 194, 224, .16);
+            background: rgba(var(--accent-rgb), .16);
         }
 
         .tree-area-summary .tree-toggle {
-            background: rgba(0, 194, 224, .18);
+            background: rgba(var(--accent-rgb), .18);
             color: var(--accent);
         }
 
         .tree-children-area {
             margin-left: 22px;
             padding-left: 16px;
-            border-left: 2px solid rgba(0, 194, 224, .25);
+            border-left: 2px solid rgba(var(--accent-rgb), .25);
         }
 
         .tree-children-grupo {
             margin-left: 22px;
             padding-left: 16px;
-            border-left: 2px dashed rgba(240, 165, 0, .35);
+            border-left: 2px dashed rgba(var(--gold-rgb), .35);
         }
 
         .tree-children-sub {
             margin-left: 22px;
             padding-left: 16px;
-            border-left: 2px dashed rgba(34, 197, 94, .35);
+            border-left: 2px dashed rgba(var(--green-rgb), .35);
         }
 
         /* NÍVEL 2 — GRUPO (dourado) */
         .tree-grupo-summary {
-            background: rgba(240, 165, 0, .05);
+            background: rgba(var(--gold-rgb), .05);
             border-left-color: var(--gold);
             font-weight: 600;
             font-size: 13.5px;
@@ -646,11 +713,11 @@
         }
 
         .tree-grupo-summary:hover {
-            background: rgba(240, 165, 0, .10);
+            background: rgba(var(--gold-rgb), .10);
         }
 
         .tree-grupo-summary .tree-toggle {
-            background: rgba(240, 165, 0, .16);
+            background: rgba(var(--gold-rgb), .16);
             color: var(--gold);
         }
 
@@ -664,12 +731,12 @@
         }
 
         .tree-subgrupo-summary:hover {
-            background: rgba(34, 197, 94, .07);
+            background: rgba(var(--green-rgb), .07);
             color: var(--text);
         }
 
         .tree-subgrupo-summary .tree-toggle {
-            background: rgba(34, 197, 94, .14);
+            background: rgba(var(--green-rgb), .14);
             color: var(--green);
         }
 
@@ -692,7 +759,7 @@
         }
 
         .tree-leaf:hover {
-            background: rgba(0, 194, 224, .04);
+            background: rgba(var(--accent-rgb), .04);
             color: var(--text);
         }
 
@@ -711,7 +778,7 @@
             position: sticky;
             top: 0;
             z-index: 20;
-            background: #050e1d;
+            background: var(--bg);
             box-shadow: 0 4px 10px rgba(0, 0, 0, .45);
         }
 
@@ -722,10 +789,10 @@
             padding: 14px 16px;
             border-left: 3px solid var(--gold);
             border-top: 2px solid var(--accent);
-            background: rgba(0, 194, 224, 0.12);
+            background: rgba(var(--accent-rgb), 0.12);
             font-weight: 800;
             font-size: 14px;
-            color: #ffffff;
+            color: var(--text-strong);
             letter-spacing: .5px;
         }
 
@@ -897,7 +964,12 @@
 
         <div class="topbar">
             <span class="topbar-title">Painel de Controle Orçamentário · Fiocruz Minas</span>
-            <div id="sync-badge"><span class="dot"></span> <span id="sync-text">Carregando dados…</span></div>
+            <div class="topbar-actions">
+                <button id="theme-toggle" type="button" title="Alternar entre tema escuro e claro (melhor para projetor)">
+                    <span id="theme-icon">☀️</span> <span id="theme-label">Modo projetor</span>
+                </button>
+                <div id="sync-badge"><span class="dot"></span> <span id="sync-text">Carregando dados…</span></div>
+            </div>
         </div>
 
         <div class="tabs">
@@ -1235,7 +1307,7 @@
                 <p style="color: var(--muted); font-size: 12px; margin: -6px 0 14px 0;">
                 </p>
                 <div style="display: flex; gap: 18px; align-items: center; margin-bottom: 14px; flex-wrap: wrap;">
-                    <span style="display:flex; align-items:center; gap:6px; font-size:12px; color:#e8edf5;">
+                    <span style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text);">
                         
                     </span>
                 </div>
@@ -1265,6 +1337,45 @@
         </div>
 
         <script>
+        // ===== TEMA CLARO / ESCURO =====
+        function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+        function recolorirGraficos() {
+            if (typeof Chart === 'undefined') return;
+            const grid = cssVar('--grid-line'), muted = cssVar('--muted'), strong = cssVar('--text-strong'), txt = cssVar('--text');
+            Chart.defaults.color = muted;
+            Object.values(Chart.instances || {}).forEach(ch => {
+                const sc = ch.options.scales || {};
+                Object.keys(sc).forEach(k => {
+                    const ax = sc[k]; ax.grid = ax.grid || {}; ax.ticks = ax.ticks || {};
+                    ax.grid.color = grid;
+                    // eixos de categorias (y horizontal) em cor forte; eixos numéricos em cor suave
+                    ax.ticks.color = (ch.options.indexAxis === 'y' ? k === 'y' : k === 'x') ? strong : muted;
+                    if (ax.title) ax.title.color = txt;
+                });
+                const lg = ch.options.plugins && ch.options.plugins.legend;
+                if (lg && lg.labels) lg.labels.color = txt;
+                ch.update('none');
+            });
+        }
+
+        function aplicarTema(tema) {
+            const claro = tema === 'light';
+            if (claro) document.documentElement.setAttribute('data-theme', 'light');
+            else document.documentElement.removeAttribute('data-theme');
+            const ic = document.getElementById('theme-icon'), lb = document.getElementById('theme-label');
+            if (ic) ic.textContent = claro ? '🌙' : '☀️';
+            if (lb) lb.textContent = claro ? 'Modo escuro' : 'Modo projetor';
+            try { localStorage.setItem('painel-tema', claro ? 'light' : 'dark'); } catch (e) {}
+            recolorirGraficos();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('theme-toggle');
+            if (btn) btn.addEventListener('click', () => aplicarTema(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+            aplicarTema(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+        });
+
             const SHEET_ID = '1MShTFXt9pjHbH1ykk5B0AHSMa3fTg-PSUHU-igVRPBo';
             const GIDS = {
                 painel: '61010976',
@@ -1385,7 +1496,7 @@
                 } catch (e) {
                     console.error(e);
                     document.getElementById('sync-text').textContent = 'Erro ao carregar dados';
-                    document.querySelector('.dot').style.background = '#f87171';
+                    document.querySelector('.dot').style.background = cssVar('--danger');
                 }
             });
 
@@ -1456,10 +1567,10 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
         setorSummary.style.borderLeft = '3px solid var(--accent)';
         setorSummary.style.fontWeight = '700';
         setorSummary.style.fontSize = '14px';
-        setorSummary.style.color = '#ffffff';
+        setorSummary.style.color = 'var(--text-strong)';
 
         setorSummary.innerHTML = `
-    <span class="tree-label"><span class="tree-toggle" style="background: rgba(0, 194, 224, 0.15); color: var(--accent);"></span>${setorNome}</span>
+    <span class="tree-label"><span class="tree-toggle" style="background: rgba(var(--accent-rgb), 0.15); color: var(--accent);"></span>${setorNome}</span>
 ` + valoresOrcamentoHTML(grupo.totPrev, grupo.totAprov, grupo.totAjust, grupo.totEmp, grupo.totLiq, grupo.totPag);
         setorDetails.appendChild(setorSummary);
 
@@ -1497,8 +1608,8 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
 
     // ===== GRÁFICO 1: ED (Efeito visual mantido) =====
     const sortedED = Object.entries(dadosED).sort((a, b) => b[1] - a[1]);
-    const gridStyle = { color: 'rgba(255,255,255,.06)' };
-    const tickColor = '#6a82a4';
+    const gridStyle = { color: cssVar('--grid-line') };
+    const tickColor = cssVar('--muted');
 
     const ctxED = document.getElementById('chart-orcamento-ed').getContext('2d');
     if (chartOrcamentoED) chartOrcamentoED.destroy();
@@ -1518,7 +1629,7 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
             },
             scales: {
                 x: { grid: gridStyle, ticks: { color: tickColor, callback: v => 'R$ ' + (v / 1e3).toFixed(0) + 'k' } },
-                y: { grid: gridStyle, ticks: { color: '#ffffff' } }
+                y: { grid: gridStyle, ticks: { color: cssVar('--text-strong') } }
             }
         }
     });
@@ -1566,7 +1677,7 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
             },
             scales: {
                 x: { grid: gridStyle, ticks: { color: tickColor, callback: v => v + '%' }, max: 100 },
-                y: { grid: gridStyle, ticks: { color: '#ffffff', autoSkip: false, font: { size: 11 } } }
+                y: { grid: gridStyle, ticks: { color: cssVar('--text-strong'), autoSkip: false, font: { size: 11 } } }
             }
         }
     });
@@ -1676,7 +1787,7 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
             plugins: {
                 legend: {
                     display: true,
-                    labels: { color: '#e8edf5', font: { size: 12 } }
+                    labels: { color: cssVar('--text'), font: { size: 12 } }
                 },
                 tooltip: {
                     callbacks: {
@@ -1704,7 +1815,7 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
                 y: {
                     grid: gridStyle,
                     ticks: {
-                        color: '#ffffff',
+                        color: cssVar('--text-strong'),
                         font: { size: 11 },
                         autoSkip: false
                     }
@@ -1813,8 +1924,8 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
                 const custeio = labels.map(a => anos[a].Custeio);
                 const capital = labels.map(a => anos[a].Capital);
 
-                const grid = { color: 'rgba(255,255,255,.06)' };
-                const tickColor = '#6a82a4';
+                const grid = { color: cssVar('--grid-line') };
+                const tickColor = cssVar('--muted');
 
                 const ctx1 = document.getElementById('chart-custeio').getContext('2d');
                 if (chartCusteio) chartCusteio.destroy();
@@ -1931,8 +2042,8 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
                 const empenhados = labels.map(g => agg[g].empenhado);
                 const liquidados = labels.map(g => agg[g].liquidado);
 
-                const grid = { color: 'rgba(255,255,255,.06)' };
-                const tickColor = '#6a82a4';
+                const grid = { color: cssVar('--grid-line') };
+                const tickColor = cssVar('--muted');
 
                 const ctx = document.getElementById('chart-grupos').getContext('2d');
                 if (chartGrupos) chartGrupos.destroy();
@@ -1948,7 +2059,7 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
                     },
                     options: {
                         responsive: true,
-                        plugins: { legend: { labels: { color: '#e8edf5', font: { size: 12 } } } },
+                        plugins: { legend: { labels: { color: cssVar('--text'), font: { size: 12 } } } },
                         scales: {
                             x: { grid, ticks: { color: tickColor, autoSkip: false } },
                             y: { grid, ticks: { color: tickColor, callback: v => fmt(v) } }
@@ -2339,7 +2450,7 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
                     }).join('') || `<tr><td colspan="10" style="text-align:center; color:var(--muted);">Nenhum registro encontrado.</td></tr>`;
 
                     document.getElementById('mod-tfoot').innerHTML = r.length ?
-                        `<tr style="font-weight:700; background:rgba(0,194,224,.08);"><td colspan="2">TOTAL</td>` +
+                        `<tr style="font-weight:700; background:rgba(var(--accent-rgb),.08);"><td colspan="2">TOTAL</td>` +
                         tot.map(v => `<td class="num-cell">${fmt(v)}</td>`).join('') + '</tr>' : '';
                     document.getElementById('mod-info').textContent =
                         `${r.length} registro(s) exibido(s) · Anos: ${anosSel.size ? [...anosSel].sort().join(', ') : 'todos'}`;
