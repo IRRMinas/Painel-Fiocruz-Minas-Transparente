@@ -1321,16 +1321,14 @@
             <div class="tree-wrap">
                 <div class="tree-header" style="padding-right: 20px;">
                     <span>Setor Responsável / Despesa</span>
-                    <span class="tree-values" style="width: auto; gap: 0;">
-                        <span style="width: 130px; text-align: right; white-space: nowrap;">Previsto Inicial</span>
-                        <span style="width: 160px; text-align: right; white-space: nowrap;">Aprovado  </span>
-                        <span style="width: 160px; text-align: right; white-space: nowrap;">Previsão Atualizada</span>
-                        <span style="width: 140px; text-align: right; white-space: nowrap;">Empenhado</span>
-                        <span
-                            style="width: 140px; text-align: right; white-space: nowrap; color: var(--gold);">Liquidado</span>
-                        <span
-                            style="width: 130px; text-align: right; white-space: nowrap; color: var(--green);">Pago</span>
-                    </span>
+                    <!-- ============================================================
+                         COLUNAS "PREVISTO INICIAL" E "APROVADO" OCULTAS TEMPORARIAMENTE (07/12/2026)
+                         Os dados continuam sendo lidos e somados normalmente (nada foi excluído).
+                         PARA VOLTAR COM AS COLUNAS: no JavaScript, na função renderOrcamentoAprovado,
+                         troque  const OCULTAR_PREV_APROV = true;  por  false.
+                         (O cabeçalho abaixo é montado pelo JS, com a mesma regra das linhas.)
+                         ============================================================ -->
+                    <span class="tree-values" id="cabecalho-colunas-orcamento" style="width: auto; gap: 0;"></span>
                 </div>
                 <div id="arvore-orcamento-aprovado"></div>
             </div>
@@ -1543,15 +1541,39 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
         }
     });
 
+    // =====================================================================
+    // [LEMBRETE - 07/12/2026] COLUNAS "PREVISTO INICIAL" E "APROVADO" OCULTAS TEMPORARIAMENTE.
+    // PARA VOLTAR COM ELAS: mude a linha abaixo para  const OCULTAR_PREV_APROV = false;
+    // Os dados (totPrev / totAprov) continuam sendo calculados normalmente; só não são exibidos.
+    // Larguras originais com as 6 colunas: 130 / 160 / 160 / 130 / 130 / 130 px.
+    // Com as colunas ocultas, as 4 restantes ficam com 180px cada para ocupar bem o espaço.
+    // =====================================================================
+    const OCULTAR_PREV_APROV = true;
+
+    const COLUNAS_ORC = [
+        { chave: 'p',  rotulo: 'Previsto Inicial',    larg: 130, oculta: OCULTAR_PREV_APROV },
+        { chave: 'ap', rotulo: 'Aprovado  ',          larg: 160, oculta: OCULTAR_PREV_APROV },
+        { chave: 'aj', rotulo: 'Previsão Atualizada', larg: 160 },
+        { chave: 'e',  rotulo: 'Empenhado',           larg: 130 },
+        { chave: 'l',  rotulo: 'Liquidado',           larg: 130, cor: 'var(--gold)' },
+        { chave: 'pg', rotulo: 'Pago',                larg: 130, cor: 'var(--green)' }
+    ].filter(c => !c.oculta);
+    // Se sobraram só as 4 colunas, alarga para 180px; com as 6, mantém as larguras originais
+    if (COLUNAS_ORC.length <= 4) COLUNAS_ORC.forEach(c => c.larg = 180);
+
+    // Cabeçalho da tabela (mesmas colunas e larguras das linhas)
+    const cabCols = document.getElementById('cabecalho-colunas-orcamento');
+    if (cabCols) {
+        cabCols.innerHTML = COLUNAS_ORC.map(c =>
+            `<span style="width: ${c.larg}px; text-align: right; white-space: nowrap;${c.cor ? ' color: ' + c.cor + ';' : ''}">${c.rotulo}</span>`
+        ).join('');
+    }
+
     function valoresOrcamentoHTML(p, ap, aj, e, l, pg) {
+        const v = { p, ap, aj, e, l, pg };
         return `
     <span class="tree-values" style="width: auto; gap: 0; padding-right: 20px;">
-        <span style="width: 130px; text-align: right;">${fmt(p)}</span>
-        <span style="width: 160px; text-align: right;">${fmt(ap)}</span>
-        <span style="width: 160px; text-align: right;">${fmt(aj)}</span>
-        <span style="width: 130px; text-align: right;">${fmt(e)}</span>
-        <span style="width: 130px; text-align: right;">${fmt(l)}</span>
-        <span style="width: 130px; text-align: right;">${fmt(pg)}</span>
+        ${COLUNAS_ORC.map(c => `<span style="width: ${c.larg}px; text-align: right;">${fmt(v[c.chave])}</span>`).join('\n        ')}
     </span>`;
     }
 
