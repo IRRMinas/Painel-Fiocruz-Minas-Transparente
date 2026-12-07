@@ -1577,8 +1577,22 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
     </span>`;
     }
 
+    // =====================================================================
+    // FILTRO: OCULTAR LINHAS COM "PREVISÃO ATUALIZADA" ZERADA (somente nesta tabela, aba Orçamentos - 2027)
+    // Evita ter que apagar os zeros na planilha antes de subir para o Google Drive.
+    // - Só oculta a linha se Previsão Atualizada = 0 E Empenhado, Liquidado e Pago também = 0
+    //   (se houver execução sem previsão, a linha continua aparecendo para não esconder gasto).
+    // - Setor sem nenhuma linha visível também some da lista.
+    // - Totais e gráficos NÃO mudam (as linhas zeradas não alteram a soma).
+    // PARA DESATIVAR: mude para  const OCULTAR_PREVISAO_ZERADA = false;
+    // =====================================================================
+    const OCULTAR_PREVISAO_ZERADA = true;
+    const linhaVisivel = it => !(OCULTAR_PREVISAO_ZERADA && it.despAjust === 0 && it.empenhado === 0 && it.liquidado === 0 && it.pago === 0);
+
     Object.keys(setores).sort().forEach(setorNome => {
         const grupo = setores[setorNome];
+        const itensVisiveis = grupo.items.filter(linhaVisivel);
+        if (itensVisiveis.length === 0) return;   // setor totalmente zerado: não exibe
         const setorDetails = document.createElement('details');
         setorDetails.className = 'tree-area';
         setorDetails.open = false;
@@ -1599,7 +1613,7 @@ function renderOrcamentoAprovado(rowsRenomear, rowsOrcarAprov) {
         const despesasWrap = document.createElement('div');
         despesasWrap.className = 'tree-children-area';
 
-        grupo.items.forEach(item => {
+        itensVisiveis.forEach(item => {
             const leaf = document.createElement('div');
             leaf.className = 'tree-leaf';
 
